@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0e5a53">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Atur Duit">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
 <title>Atur Duit — Buku Kas Harian</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -188,6 +196,11 @@ dialog::backdrop{background:rgba(6,12,20,.55)}
       <input type="file" id="file" accept=".csv,text/csv" hidden>
       <p class="note">Format kolom: Tanggal, Jenis Transaksi (Uang Masuk / Uang Keluar), Kategori, Keterangan, Nominal (IDR). Uang keluar bernilai negatif. Saat impor, transaksi yang sama persis dengan yang sudah ada akan dilewati.</p>
     </section>
+    <section class="card">
+      <h2>Pasang aplikasi</h2>
+      <button class="go" id="inst" hidden>📲 Pasang Atur Duit</button>
+      <p class="note" id="instnote">Android: buka menu ⋮ di Chrome, pilih “Instal aplikasi”. iPhone: buka di Safari, ketuk Bagikan, lalu “Tambah ke Layar Utama”. Setelah terpasang, aplikasi tetap bisa dipakai tanpa internet dan data tersinkron saat online lagi.</p>
+    </section>
   </div>
 </main>
 
@@ -229,7 +242,7 @@ dialog::backdrop{background:rgba(6,12,20,.55)}
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
 import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot,serverTimestamp,writeBatch,updateDoc,increment} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,collection,addDoc,deleteDoc,doc,onSnapshot,serverTimestamp,writeBatch,updateDoc,increment} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyDOuO1vmWMb6PkEfHUgCw4CzbBPZkwLRak",
@@ -239,7 +252,7 @@ const firebaseConfig = {
   messagingSenderId: "231200978457",
   appId: "1:231200978457:web:28e4fc33d6fbde8f459c88"
 };
-const app=initializeApp(firebaseConfig),auth=getAuth(app),db=getFirestore(app);
+const app=initializeApp(firebaseConfig),auth=getAuth(app),db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
 
 const CATS={out:[["Makan & Minum","🍜"],["Transportasi & BBM","⛽"],["Belanja Kebutuhan","🛒"],["Tagihan & Listrik/Internet","💡"],["Hiburan","🎬"],["Kesehatan","💊"],["Lainnya","📦"]],in:[["Gaji","💼"],["Usaha / Sampingan","💻"],["Dividen / Investasi","📈"],["Lainnya","💰"]]};
 const ICON={"Makan & minum":"🍜","Transport":"🚌","Belanja":"🛍️","Tagihan":"🧾","Usaha":"🏪","Hadiah":"🎁"};Object.values(CATS).forEach(l=>l.forEach(([n,e])=>{ICON[n]=ICON[n]||e}));ICON["Lainnya"]="📦";
@@ -352,7 +365,7 @@ $("save").onclick=async()=>{
   if(!date){$("err").textContent="Pilih tanggal transaksi.";return}
   $("err").textContent="";$("save").disabled=true;
   try{
-    await addDoc(collection(db,"users",user.uid,"transactions"),{t:type,amt,cat:selCat,date,note:$("note").value.trim(),createdAt:serverTimestamp()});
+    addDoc(collection(db,"users",user.uid,"transactions"),{t:type,amt,cat:selCat,date,note:$("note").value.trim(),createdAt:serverTimestamp()}).catch(e=>toast("Gagal menyimpan ("+e.code+")"));
     ym=date.slice(0,7);render();$("sheet").close();toast("Transaksi tersimpan");
   }catch(e){$("err").textContent="Gagal menyimpan ("+e.code+"). Cek aturan Firestore dan koneksi."}
   $("save").disabled=false;
@@ -360,7 +373,7 @@ $("save").onclick=async()=>{
 $("list").addEventListener("click",async e=>{
   const b=e.target.closest(".del");if(!b)return;
   if(!confirm("Hapus transaksi ini?"))return;
-  try{await deleteDoc(doc(db,"users",user.uid,"transactions",b.getAttribute("data-id")));toast("Transaksi dihapus")}
+  try{deleteDoc(doc(db,"users",user.uid,"transactions",b.getAttribute("data-id"))).catch(err=>toast("Gagal menghapus ("+err.code+")"));toast("Transaksi dihapus")}
   catch(err){toast("Gagal menghapus ("+err.code+")")}
 });
 
@@ -421,15 +434,15 @@ $("gsave").onclick=async()=>{
   if(!price){$("gerr").textContent="Isi harga target.";return}
   if(!deadline||deadline<=today()){$("gerr").textContent="Pilih tenggat setelah hari ini.";return}
   $("gerr").textContent="";$("gsave").disabled=true;
-  try{await addDoc(collection(db,"users",user.uid,"goals"),{name,price,saved,deadline,createdAt:serverTimestamp()});$("gsheet").close();toast("Target tersimpan")}
+  try{addDoc(collection(db,"users",user.uid,"goals"),{name,price,saved,deadline,createdAt:serverTimestamp()}).catch(e=>toast("Gagal menyimpan target ("+e.code+")"));$("gsheet").close();toast("Target tersimpan")}
   catch(e){$("gerr").textContent="Gagal menyimpan ("+e.code+"). Pastikan aturan Firestore sudah diperbarui."}
   $("gsave").disabled=false;
 };
 $("goals").addEventListener("click",async e=>{
   const del=e.target.closest("[data-g]"),dep=e.target.closest("[data-dep]");
   try{
-    if(del){if(confirm("Hapus target ini?")){await deleteDoc(doc(db,"users",user.uid,"goals",del.dataset.g));toast("Target dihapus")}}
-    else if(dep){const n=parseInt(String(prompt("Setor berapa rupiah?")||"").replace(/\D/g,""),10);if(n>0){await updateDoc(doc(db,"users",user.uid,"goals",dep.dataset.dep),{saved:increment(n)});toast("Setoran dicatat")}}
+    if(del){if(confirm("Hapus target ini?")){deleteDoc(doc(db,"users",user.uid,"goals",del.dataset.g)).catch(err=>toast("Gagal menghapus ("+err.code+")"));toast("Target dihapus")}}
+    else if(dep){const n=parseInt(String(prompt("Setor berapa rupiah?")||"").replace(/\D/g,""),10);if(n>0){updateDoc(doc(db,"users",user.uid,"goals",dep.dataset.dep),{saved:increment(n)}).catch(err=>toast("Gagal menyetor ("+err.code+")"));toast("Setoran dicatat")}}
   }catch(err){toast("Gagal ("+err.code+")")}
 });
 
@@ -480,11 +493,17 @@ $("file").onchange=async e=>{
     for(let i=0;i<add.length;i+=400){
       const b=writeBatch(db);
       add.slice(i,i+400).forEach(x=>b.set(doc(collection(db,"users",user.uid,"transactions")),{...x,createdAt:serverTimestamp()}));
-      await b.commit();
+      b.commit().catch(err=>toast("Gagal impor ("+err.code+")"));
     }
     toast(add.length+" transaksi diimpor");
   }catch(err){toast("Gagal impor ("+err.code+")")}
 };
+
+let dp=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dp=e;$("inst").hidden=false});
+$("inst").onclick=async()=>{if(!dp)return;dp.prompt();await dp.userChoice;dp=null;$("inst").hidden=true};
+window.addEventListener("appinstalled",()=>{$("inst").hidden=true;toast("Aplikasi terpasang")});
+if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 
 setTab("ring");renderGoals();
 setType("out");render();

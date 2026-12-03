@@ -1,0 +1,17 @@
+{
+  "name": "Atur Duit — Buku Kas Harian",
+  "short_name": "Atur Duit",
+  "description": "Catat uang masuk dan keluar harian, plus target tabungan.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "lang": "id",
+  "background_color": "#13202e",
+  "theme_color": "#0e5a53",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
