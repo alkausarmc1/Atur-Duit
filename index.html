@@ -65,9 +65,14 @@ input,select{width:100%;margin-top:4px;padding:10px 12px;background:var(--bg);bo
 <body>
 <main id="login" class="login" hidden>
   <h1>Buku Kas Harian</h1>
-  <p>Masuk dengan akun Google untuk menyimpan catatan keuanganmu dengan aman.</p>
-  <button class="go" id="signin">Masuk dengan Google</button>
+  <p>Masuk dengan email untuk menyimpan catatan keuanganmu dengan aman.</p>
+  <div style="text-align:left">
+    <label>Email<input id="email" type="email" autocomplete="email" inputmode="email"></label>
+    <label>Kata sandi (minimal 6 karakter)<input id="pass" type="password" autocomplete="current-password"></label>
+  </div>
   <p class="err" id="lerr" role="alert"></p>
+  <button class="go" id="signin">Masuk</button>
+  <p style="margin:14px 0 0"><button class="link" id="signup">Daftar akun baru</button> · <button class="link" id="reset">Lupa kata sandi</button></p>
 </main>
 
 <main id="app" hidden>
@@ -116,7 +121,7 @@ input,select{width:100%;margin-top:4px;padding:10px 12px;background:var(--bg);bo
 
 <script type="module">
 import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getAuth,signInWithEmailAndPassword,createUserWithEmailAndPassword,sendPasswordResetEmail,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
 import {getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
 /* GANTI dengan konfigurasi dari Firebase Console > Project settings > Your apps > Web app */
@@ -182,10 +187,33 @@ onAuthStateChanged(auth,u=>{
   else{unsub&&unsub();unsub=null;tx=[]}
 });
 
-$("signin").onclick=async()=>{
+const AUTH_ERR={
+  "auth/invalid-credential":"Email atau kata sandi salah.",
+  "auth/wrong-password":"Email atau kata sandi salah.",
+  "auth/user-not-found":"Akun belum terdaftar. Klik “Daftar akun baru”.",
+  "auth/invalid-email":"Format email tidak valid.",
+  "auth/email-already-in-use":"Email ini sudah terdaftar. Silakan masuk.",
+  "auth/weak-password":"Kata sandi terlalu pendek (minimal 6 karakter).",
+  "auth/missing-password":"Isi kata sandi.",
+  "auth/too-many-requests":"Terlalu banyak percobaan. Coba lagi beberapa menit lagi.",
+  "auth/operation-not-allowed":"Metode Email/Password belum diaktifkan di Firebase Authentication.",
+  "auth/unauthorized-domain":"Domain situs ini belum ditambahkan di Authorized domains Firebase."
+};
+async function doAuth(fn){
+  const email=$("email").value.trim(),pass=$("pass").value;
   $("lerr").textContent="";
-  try{await signInWithPopup(auth,new GoogleAuthProvider())}
-  catch(e){$("lerr").textContent="Gagal masuk ("+e.code+"). Pastikan domain situs ini sudah ditambahkan di Firebase Authentication > Settings > Authorized domains."}
+  if(!email){$("lerr").textContent="Isi email.";$("email").focus();return}
+  try{await fn(auth,email,pass)}
+  catch(e){$("lerr").textContent=AUTH_ERR[e.code]||"Gagal ("+e.code+")."}
+}
+$("signin").onclick=()=>doAuth(signInWithEmailAndPassword);
+$("signup").onclick=()=>doAuth(createUserWithEmailAndPassword);
+$("pass").addEventListener("keydown",e=>{if(e.key==="Enter")$("signin").click()});
+$("reset").onclick=async()=>{
+  const email=$("email").value.trim();
+  if(!email){$("lerr").textContent="Isi email dulu, lalu klik Lupa kata sandi.";$("email").focus();return}
+  try{await sendPasswordResetEmail(auth,email);$("lerr").textContent="Tautan reset kata sandi sudah dikirim ke email kamu."}
+  catch(e){$("lerr").textContent=AUTH_ERR[e.code]||"Gagal ("+e.code+")."}
 };
 $("signout").onclick=()=>signOut(auth);
 $("tout").onclick=()=>setType("out");
