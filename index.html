@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Buku Kas Harian</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500;700;800&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eceff3;--surface:#fff;--ink:#14202e;--muted:#5d6b7b;--line:#d5dbe3;--in:#0b7a6a;--in-bg:#d9f0ea;--out:#b93a45;--out-bg:#f8dfe1;--accent:#14202e;--on-accent:#fff;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0f1720;--surface:#18232f;--ink:#e8edf3;--muted:#93a2b3;--line:#2a3846;--in:#4fd1b5;--in-bg:#12362f;--out:#ff8a93;--out-bg:#3d1c21;--accent:#e8edf3;--on-accent:#0f1720;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.5 Figtree,system-ui,sans-serif;padding:env(safe-area-inset-top,0px) 0 env(safe-area-inset-bottom,0px)}
+main{max-width:640px;margin:0 auto;padding:20px 16px 56px}
+h1,h2,.big{font-family:"Bricolage Grotesque",Georgia,serif;margin:0}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+h1{font-size:20px;font-weight:700}
+.nav{display:flex;align-items:center;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:3px}
+.nav button{width:34px;height:34px;border:0;background:none;color:var(--ink);border-radius:50%;font-size:18px;cursor:pointer}
+.nav button:hover{background:var(--bg)}
+.nav span{min-width:120px;text-align:center;font-weight:600;font-size:14px}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--in);outline-offset:2px}
+.hero{margin:22px 0 18px}
+.hero .lbl{color:var(--muted);font-size:14px}
+.big{font-size:clamp(36px,11vw,56px);font-weight:800;letter-spacing:-.02em;line-height:1.1}
+.big.neg{color:var(--out)}
+.split{display:flex;height:10px;border-radius:99px;overflow:hidden;background:var(--line);margin:14px 0 10px}
+.split i{display:block;height:100%}
+.split .a{background:var(--in)}.split .b{background:var(--out)}
+.sums{display:flex;gap:10px}
+.sums div{flex:1;border-radius:12px;padding:10px 12px;font-size:14px}
+.sums .i{background:var(--in-bg);color:var(--in)}.sums .o{background:var(--out-bg);color:var(--out)}
+.sums b{display:block;font-size:17px;font-family:"Bricolage Grotesque",sans-serif}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px;margin-top:16px}
+h2{font-size:17px;font-weight:700;margin-bottom:12px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--bg);padding:4px;border-radius:12px;margin-bottom:12px}
+.seg button{border:0;background:none;padding:9px;border-radius:9px;font-weight:600;cursor:pointer;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.seg button[aria-pressed="true"].in{color:var(--in)}.seg button[aria-pressed="true"].out{color:var(--out)}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+label{display:block;font-size:13px;color:var(--muted);margin-bottom:10px}
+input,select{width:100%;margin-top:4px;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.go{width:100%;padding:12px;border:0;border-radius:12px;background:var(--accent);color:var(--on-accent);font-weight:700;cursor:pointer}
+.go:disabled{opacity:.6;cursor:wait}
+.link{border:0;background:none;color:var(--muted);font-size:13px;cursor:pointer;text-decoration:underline}
+.err{color:var(--out);font-size:13px;min-height:18px;margin:0 0 6px}
+.cat{display:grid;grid-template-columns:96px 1fr auto;gap:10px;align-items:center;font-size:14px;margin-bottom:8px}
+.cat .bar{height:8px;border-radius:99px;background:var(--bg);overflow:hidden}
+.cat .bar i{display:block;height:100%;background:var(--out);border-radius:99px}
+.day{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;font-weight:600;margin:16px 0 6px}
+.tx{display:flex;align-items:center;gap:10px;padding:10px 0;border-top:1px solid var(--line)}
+.tx .m{flex:1;min-width:0}
+.tx .m small{display:block;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx .v{font-weight:600;font-variant-numeric:tabular-nums}
+.v.in{color:var(--in)}.v.out{color:var(--out)}
+.del{border:0;background:none;color:var(--muted);font-size:20px;cursor:pointer;border-radius:8px;width:32px;height:32px}
+.del:hover{color:var(--out);background:var(--out-bg)}
+.empty{color:var(--muted);text-align:center;padding:18px 0}
+.login{max-width:360px;margin:18vh auto 0;text-align:center}
+.login p{color:var(--muted);margin:8px 0 20px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main id="login" class="login" hidden>
+  <h1>Buku Kas Harian</h1>
+  <p>Masuk dengan akun Google untuk menyimpan catatan keuanganmu dengan aman.</p>
+  <button class="go" id="signin">Masuk dengan Google</button>
+  <p class="err" id="lerr" role="alert"></p>
+</main>
+
+<main id="app" hidden>
+  <div class="top">
+    <h1>Buku Kas Harian</h1>
+    <div class="nav" role="group" aria-label="Pilih bulan">
+      <button id="prev" aria-label="Bulan sebelumnya">‹</button>
+      <span id="mlabel" aria-live="polite"></span>
+      <button id="next" aria-label="Bulan berikutnya">›</button>
+    </div>
+  </div>
+
+  <section class="hero" aria-label="Ringkasan bulan ini">
+    <div class="lbl">Sisa uang bulan ini</div>
+    <div class="big" id="bal">Rp0</div>
+    <div class="split" aria-hidden="true"><i class="a" id="sa"></i><i class="b" id="sb"></i></div>
+    <div class="sums">
+      <div class="i">Pemasukan<b id="sin">Rp0</b></div>
+      <div class="o">Pengeluaran<b id="sout">Rp0</b></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Catat transaksi</h2>
+    <div class="seg" role="group" aria-label="Jenis transaksi">
+      <button type="button" class="out" id="tout" aria-pressed="true">Pengeluaran</button>
+      <button type="button" class="in" id="tin" aria-pressed="false">Pemasukan</button>
+    </div>
+    <div class="row">
+      <label>Jumlah (Rp)<input id="amt" inputmode="numeric" placeholder="25000" autocomplete="off"></label>
+      <label>Tanggal<input id="date" type="date"></label>
+    </div>
+    <div class="row">
+      <label>Kategori<select id="cat"></select></label>
+      <label>Catatan<input id="note" placeholder="Makan siang" maxlength="60"></label>
+    </div>
+    <p class="err" id="err" role="alert"></p>
+    <button class="go" id="save">Simpan transaksi</button>
+  </section>
+
+  <section class="card"><h2>Pengeluaran per kategori</h2><div id="cats"></div></section>
+  <section class="card"><h2>Riwayat</h2><div id="list"></div></section>
+
+  <p style="text-align:center;margin-top:24px"><span id="who" style="color:var(--muted);font-size:13px"></span> <button class="link" id="signout">Keluar</button></p>
+</main>
+
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+import {getAuth,GoogleAuthProvider,signInWithPopup,onAuthStateChanged,signOut} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+import {getFirestore,collection,addDoc,deleteDoc,doc,onSnapshot,serverTimestamp} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+/* GANTI dengan konfigurasi dari Firebase Console > Project settings > Your apps > Web app */
+const firebaseConfig = {
+  apiKey: "AIzaSyDOuO1vmWMb6PkEfHUgCw4CzbBPZkwLRak",
+  authDomain: "atur-duit-93b43.firebaseapp.com",
+  projectId: "atur-duit-93b43",
+  storageBucket: "atur-duit-93b43.firebasestorage.app",
+  messagingSenderId: "231200978457",
+  appId: "1:231200978457:web:28e4fc33d6fbde8f459c88"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+const CATS={out:["Makan & minum","Transport","Belanja","Tagihan","Hiburan","Kesehatan","Lainnya"],in:["Gaji","Usaha","Hadiah","Lainnya"]};
+const MONTHS=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const $=id=>document.getElementById(id);
+const rp=n=>"Rp"+Math.round(n).toLocaleString("id-ID");
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+
+let tx=[],type="out",ym=today().slice(0,7),user=null,unsub=null;
+
+function fillCats(){$("cat").innerHTML=CATS[type].map(c=>"<option>"+esc(c)+"</option>").join("")}
+function setType(t){type=t;$("tout").setAttribute("aria-pressed",t==="out");$("tin").setAttribute("aria-pressed",t==="in");fillCats()}
+function shift(n){const p=ym.split("-"),d=new Date(+p[0],+p[1]-1+n,1);ym=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0");render()}
+
+function render(){
+  const p=ym.split("-");$("mlabel").textContent=MONTHS[+p[1]-1]+" "+p[0];
+  const m=tx.filter(t=>t.date.slice(0,7)===ym).sort((a,b)=>b.date.localeCompare(a.date)||(b.ts-a.ts));
+  let tin=0,tout=0;const byCat={};
+  m.forEach(t=>{if(t.t==="in")tin+=t.amt;else{tout+=t.amt;byCat[t.cat]=(byCat[t.cat]||0)+t.amt}});
+  const bal=tin-tout;
+  $("bal").textContent=(bal<0?"−":"")+rp(Math.abs(bal));$("bal").className="big"+(bal<0?" neg":"");
+  $("sin").textContent=rp(tin);$("sout").textContent=rp(tout);
+  const tot=tin+tout;$("sa").style.width=tot?tin/tot*100+"%":"0";$("sb").style.width=tot?tout/tot*100+"%":"0";
+  const ks=Object.keys(byCat).sort((a,b)=>byCat[b]-byCat[a]);
+  $("cats").innerHTML=ks.length?ks.map(k=>'<div class="cat"><span>'+esc(k)+'</span><div class="bar"><i style="width:'+byCat[k]/tout*100+'%"></i></div><b>'+rp(byCat[k])+'</b></div>').join(""):'<div class="empty">Belum ada pengeluaran bulan ini.</div>';
+  if(!m.length){$("list").innerHTML='<div class="empty">Belum ada transaksi. Catat yang pertama di atas.</div>';return}
+  let html="",last="";
+  m.forEach(t=>{
+    if(t.date!==last){last=t.date;const d=new Date(t.date+"T00:00:00");
+      const net=m.filter(x=>x.date===t.date).reduce((s,x)=>s+(x.t==="in"?x.amt:-x.amt),0);
+      html+='<div class="day"><span>'+d.toLocaleDateString("id-ID",{weekday:"long",day:"numeric",month:"long"})+'</span><span>'+(net<0?"−":"")+rp(Math.abs(net))+'</span></div>'}
+    html+='<div class="tx"><div class="m"><div>'+esc(t.cat)+'</div><small>'+esc(t.note||"Tanpa catatan")+'</small></div><span class="v '+t.t+'">'+(t.t==="in"?"+":"−")+rp(t.amt)+'</span><button class="del" data-id="'+esc(t.id)+'" aria-label="Hapus transaksi">×</button></div>'});
+  $("list").innerHTML=html;
+}
+
+function listen(uid){
+  unsub&&unsub();
+  unsub=onSnapshot(collection(db,"users",uid,"transactions"),snap=>{
+    tx=snap.docs.map(d=>{const x=d.data();return {id:d.id,t:x.t,amt:x.amt,cat:x.cat,date:x.date,note:x.note||"",ts:x.createdAt?x.createdAt.toMillis():Date.now()}});
+    render();
+  },e=>{$("err").textContent="Gagal memuat data: "+e.code});
+}
+
+onAuthStateChanged(auth,u=>{
+  user=u;
+  $("login").hidden=!!u;$("app").hidden=!u;
+  if(u){$("who").textContent=u.displayName||u.email;listen(u.uid)}
+  else{unsub&&unsub();unsub=null;tx=[]}
+});
+
+$("signin").onclick=async()=>{
+  $("lerr").textContent="";
+  try{await signInWithPopup(auth,new GoogleAuthProvider())}
+  catch(e){$("lerr").textContent="Gagal masuk ("+e.code+"). Pastikan domain situs ini sudah ditambahkan di Firebase Authentication > Settings > Authorized domains."}
+};
+$("signout").onclick=()=>signOut(auth);
+$("tout").onclick=()=>setType("out");
+$("tin").onclick=()=>setType("in");
+$("prev").onclick=()=>shift(-1);
+$("next").onclick=()=>shift(1);
+$("amt").addEventListener("input",function(){const v=this.value.replace(/\D/g,"");this.value=v?(+v).toLocaleString("id-ID"):""});
+
+$("save").onclick=async()=>{
+  const amt=parseInt($("amt").value.replace(/\D/g,""),10),date=$("date").value;
+  if(!amt){$("err").textContent="Isi jumlah dengan angka lebih dari 0.";$("amt").focus();return}
+  if(!date){$("err").textContent="Pilih tanggal transaksi.";return}
+  $("err").textContent="";$("save").disabled=true;
+  try{
+    await addDoc(collection(db,"users",user.uid,"transactions"),{t:type,amt,cat:$("cat").value,date,note:$("note").value.trim(),createdAt:serverTimestamp()});
+    $("amt").value="";$("note").value="";ym=date.slice(0,7);render();$("amt").focus();
+  }catch(e){$("err").textContent="Gagal menyimpan ("+e.code+"). Cek aturan Firestore dan koneksi."}
+  $("save").disabled=false;
+};
+$("list").addEventListener("click",async e=>{
+  const b=e.target.closest(".del");if(!b)return;
+  if(!confirm("Hapus transaksi ini?"))return;
+  try{await deleteDoc(doc(db,"users",user.uid,"transactions",b.getAttribute("data-id")))}
+  catch(err){$("err").textContent="Gagal menghapus ("+err.code+")."}
+});
+
+$("date").value=today();setType("out");render();
+</script>
+</body>
+</html>
